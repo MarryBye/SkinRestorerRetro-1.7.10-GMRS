@@ -1,0 +1,19 @@
+
+name: Build and test
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+# The shared workflow asks for actions: read. Naming one permission turns off the rest, so the defaults are listed too.
+permissions:
+  actions: read
+  contents: read
+  packages: read
+
+jobs:
+  build-and-test:
+    uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
+    secrets: inherit

@@ -1,0 +1,21 @@
+{
+	"modListVersion": 2,
+	"modList": [{
+		"modid": "${modId}",
+		"name": "${modName}",
+		"description": "Player skins without online-mode, with the modern skin format: 64x64 textures, second layer on every body part and slim arms. Works in singleplayer, over LAN and on servers.",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}",
+		"url": "https://github.com/MarryBye/SkinRestorerRetro-1.7.10-GMRS",
+		"updateUrl": "",
+		"authorList": ["marrybye"],
+		"credits": "",
+		"logoFile": "",
+		"screenshots": [],
+		"parent": "",
+		"requiredMods": ["mbui", "unimixins"],
+		"dependencies": [],
+		"dependants": [],
+		"useDependencyInformation": false
+	}]
+}
