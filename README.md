@@ -22,8 +22,8 @@ With the mod on the client, players look as in current Minecraft versions:
 - slim arms, also in first person and with held items;
 - half-transparent pixels in the second layer;
 - old 64x32 skins, and larger skins with the same proportions;
-- capes attached to the back, also while crouching;
-- the modern pose for standing, crouching and riding, which armor follows.
+- capes attached to the back in every pose, and hidden under an Et Futurum Requiem elytra;
+- the modern pose for standing, crouching and riding, which armor follows. With Oceans And Caves installed, crouching is left to that mod.
 
 Layers without visible pixels are not drawn. Other mods still get the 64x32 texture they expect from the game.
 

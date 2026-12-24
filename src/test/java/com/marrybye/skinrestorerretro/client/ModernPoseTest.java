@@ -37,6 +37,16 @@ public class ModernPoseTest {
     }
 
     @Test
+    public void capeLeanIsLimited() {
+        assertEquals(0.0F, ModernPose.excessLean(-40.0F), DELTA);
+        assertEquals(0.0F, ModernPose.excessLean(150.0F), DELTA);
+        assertEquals(25.0F, ModernPose.excessLean(200.0F), DELTA);
+        assertEquals(5.0F, ModernPose.limitSideLean(5.0F), DELTA);
+        assertEquals(10.0F, ModernPose.limitSideLean(60.0F), DELTA);
+        assertEquals(-10.0F, ModernPose.limitSideLean(-60.0F), DELTA);
+    }
+
+    @Test
     public void riding() {
         ModelBiped model = pose(false, true, true);
         part(model.bipedRightLeg, 12.0F, 0.0F, (float) (Math.PI / 10), 0.07853982F);

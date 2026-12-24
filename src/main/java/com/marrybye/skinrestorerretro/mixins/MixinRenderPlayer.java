@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -95,7 +97,7 @@ public abstract class MixinRenderPlayer {
     private void skinrestorerretro$attachCape(AbstractClientPlayer player, float partialTicks, CallbackInfo ci) {
         GL11.glPushMatrix();
         if (ModernPose.isActive()) {
-            ModernPose.attachCape(this.modelBipedMain, player);
+            ModernPose.attachCape(this.modelBipedMain, player, partialTicks);
         }
     }
 
@@ -107,6 +109,32 @@ public abstract class MixinRenderPlayer {
             shift = At.Shift.AFTER))
     private void skinrestorerretro$detachCape(AbstractClientPlayer player, float partialTicks, CallbackInfo ci) {
         GL11.glPopMatrix();
+    }
+
+    @ModifyArg(
+        method = "renderEquippedItems(Lnet/minecraft/client/entity/AbstractClientPlayer;F)V",
+        slice = @Slice(
+            from = @At(
+                value = "INVOKE",
+                target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getLocationCape()Lnet/minecraft/util/ResourceLocation;"),
+            to = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ModelBiped;renderCloak(F)V")),
+        at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glRotatef(FFFF)V", ordinal = 1, remap = false),
+        index = 0)
+    private float skinrestorerretro$limitCapeRoll(float angle) {
+        return ModernPose.isActive() ? ModernPose.limitSideLean(angle) : angle;
+    }
+
+    @ModifyArg(
+        method = "renderEquippedItems(Lnet/minecraft/client/entity/AbstractClientPlayer;F)V",
+        slice = @Slice(
+            from = @At(
+                value = "INVOKE",
+                target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getLocationCape()Lnet/minecraft/util/ResourceLocation;"),
+            to = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ModelBiped;renderCloak(F)V")),
+        at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glRotatef(FFFF)V", ordinal = 2, remap = false),
+        index = 0)
+    private float skinrestorerretro$limitCapeYaw(float angle) {
+        return ModernPose.isActive() ? ModernPose.limitSideLean(angle) : angle;
     }
 
     @Unique
