@@ -6,6 +6,7 @@
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
   "mixins": ["AccessorEntityTracker", "MixinS0CPacketSpawnPlayer", "MixinServerConfigurationManager"],
-  "client": ["MixinRenderPlayer", "MixinSkinManager"],
+  "client": ["MixinModelBiped",
+    "MixinRenderPlayer", "MixinSkinManager"],
   "server": []
 }

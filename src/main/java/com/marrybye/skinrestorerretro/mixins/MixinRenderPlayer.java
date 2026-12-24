@@ -7,16 +7,19 @@ import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 
+import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.marrybye.skinrestorerretro.client.ClientSkins;
+import com.marrybye.skinrestorerretro.client.ModernPose;
 import com.marrybye.skinrestorerretro.client.PlayerModelSwitcher;
 import com.marrybye.skinrestorerretro.client.PlayerSkin;
 
@@ -42,7 +45,7 @@ public abstract class MixinRenderPlayer {
         PlayerSkin previous = switcher.current();
         switcher.show(ClientSkins.skinOf(player));
         try {
-            original.call(player, x, y, z, yaw, partialTicks);
+            original.call(player, x, y + ModernPose.offsetY(player), z, yaw, partialTicks);
         } finally {
             switcher.show(previous);
         }
@@ -60,6 +63,8 @@ public abstract class MixinRenderPlayer {
         }
         PlayerSkin previous = switcher.current();
         switcher.show(skin);
+        // Left over from the last player drawn. It would bend the arm.
+        this.modelBipedMain.isRiding = false;
         // The caller has bound the 64x32 texture.
         skinrestorerretro$bind(skin.modern);
         try {
@@ -80,6 +85,28 @@ public abstract class MixinRenderPlayer {
         if (current != null && current == ClientSkins.skinOf(player)) {
             cir.setReturnValue(current.modern);
         }
+    }
+
+    @Inject(
+        method = "renderEquippedItems(Lnet/minecraft/client/entity/AbstractClientPlayer;F)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getLocationCape()Lnet/minecraft/util/ResourceLocation;"))
+    private void skinrestorerretro$attachCape(AbstractClientPlayer player, float partialTicks, CallbackInfo ci) {
+        GL11.glPushMatrix();
+        if (ModernPose.isActive()) {
+            ModernPose.attachCape(this.modelBipedMain, player);
+        }
+    }
+
+    @Inject(
+        method = "renderEquippedItems(Lnet/minecraft/client/entity/AbstractClientPlayer;F)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/model/ModelBiped;renderCloak(F)V",
+            shift = At.Shift.AFTER))
+    private void skinrestorerretro$detachCape(AbstractClientPlayer player, float partialTicks, CallbackInfo ci) {
+        GL11.glPopMatrix();
     }
 
     @Unique

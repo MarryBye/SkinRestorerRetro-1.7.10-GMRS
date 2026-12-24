@@ -18,6 +18,8 @@ import com.marrybye.skinrestorerretro.Config;
  */
 public final class PlayerParts {
 
+    private static final float LAYER = 0.25F;
+
     private ModelRenderer head;
     private ModelRenderer headwear;
     private ModelRenderer body;
@@ -56,27 +58,27 @@ public final class PlayerParts {
         parts.headwear = parts.hat;
 
         parts.body = box(new ModelRenderer(canvas, 16, 16), -4.0F, 0.0F, -2.0F, 8, 12, 4, 0.0F);
-        parts.jacket = box(new Layer(canvas, 16, 32), -4.0F, 0.0F, -2.0F, 8, 12, 4, 0.25F);
+        parts.jacket = box(new Layer(canvas, 16, 32), -4.0F, 0.0F, -2.0F, 8, 12, 4, LAYER);
         parts.body.addChild(parts.jacket);
 
         parts.rightArm = box(new Arm(canvas, 40, 16, slim ? 0.5F : 0.0F), rightArmX, -2.0F, -2.0F, arm, 12, 4, 0.0F);
         parts.rightArm.setRotationPoint(-5.0F, 2.0F, 0.0F);
-        parts.rightSleeve = box(new Layer(canvas, 40, 32), rightArmX, -2.0F, -2.0F, arm, 12, 4, 0.25F);
+        parts.rightSleeve = box(new Layer(canvas, 40, 32), rightArmX, -2.0F, -2.0F, arm, 12, 4, LAYER);
         parts.rightArm.addChild(parts.rightSleeve);
 
         parts.leftArm = box(new Arm(canvas, 32, 48, slim ? -0.5F : 0.0F), -1.0F, -2.0F, -2.0F, arm, 12, 4, 0.0F);
         parts.leftArm.setRotationPoint(5.0F, 2.0F, 0.0F);
-        parts.leftSleeve = box(new Layer(canvas, 48, 48), -1.0F, -2.0F, -2.0F, arm, 12, 4, 0.25F);
+        parts.leftSleeve = box(new Layer(canvas, 48, 48), -1.0F, -2.0F, -2.0F, arm, 12, 4, LAYER);
         parts.leftArm.addChild(parts.leftSleeve);
 
         parts.rightLeg = box(new ModelRenderer(canvas, 0, 16), -2.0F, 0.0F, -2.0F, 4, 12, 4, 0.0F);
         parts.rightLeg.setRotationPoint(-1.9F, 12.0F, 0.0F);
-        parts.rightPants = box(new Layer(canvas, 0, 32), -2.0F, 0.0F, -2.0F, 4, 12, 4, 0.25F);
+        parts.rightPants = box(new Layer(canvas, 0, 32), -2.0F, 0.0F, -2.0F, 4, 12, 4, LAYER);
         parts.rightLeg.addChild(parts.rightPants);
 
         parts.leftLeg = box(new ModelRenderer(canvas, 16, 48), -2.0F, 0.0F, -2.0F, 4, 12, 4, 0.0F);
         parts.leftLeg.setRotationPoint(1.9F, 12.0F, 0.0F);
-        parts.leftPants = box(new Layer(canvas, 0, 48), -2.0F, 0.0F, -2.0F, 4, 12, 4, 0.25F);
+        parts.leftPants = box(new Layer(canvas, 0, 48), -2.0F, 0.0F, -2.0F, 4, 12, 4, LAYER);
         parts.leftLeg.addChild(parts.leftPants);
 
         // Arrows that hit the player stick out of a random part of this list.
@@ -151,19 +153,44 @@ public final class PlayerParts {
             blend = skin.translucent;
         }
 
+        /**
+         * The inside of a layer shows through its transparent pixels. The game hides inner faces when it draws the arm
+         * in first person, so they are turned on here.
+         */
         @Override
         public void render(float size) {
             if (!visible) {
                 return;
             }
-            if (!blend || GL11.glIsEnabled(GL11.GL_BLEND)) {
+            boolean culled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+            if (blend) {
+                renderBlended(size);
+            } else {
+                GL11.glDisable(GL11.GL_CULL_FACE);
                 super.render(size);
-                return;
             }
-            GL11.glEnable(GL11.GL_BLEND);
-            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+            if (culled) {
+                GL11.glEnable(GL11.GL_CULL_FACE);
+            } else {
+                GL11.glDisable(GL11.GL_CULL_FACE);
+            }
+        }
+
+        /** Draws the far side first, otherwise it would be missing behind half-transparent pixels. */
+        private void renderBlended(float size) {
+            boolean blended = GL11.glIsEnabled(GL11.GL_BLEND);
+            if (!blended) {
+                GL11.glEnable(GL11.GL_BLEND);
+                OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+            }
+            GL11.glEnable(GL11.GL_CULL_FACE);
+            GL11.glCullFace(GL11.GL_FRONT);
             super.render(size);
-            GL11.glDisable(GL11.GL_BLEND);
+            GL11.glCullFace(GL11.GL_BACK);
+            super.render(size);
+            if (!blended) {
+                GL11.glDisable(GL11.GL_BLEND);
+            }
         }
     }
 
